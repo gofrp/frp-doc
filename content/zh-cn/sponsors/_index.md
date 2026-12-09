@@ -16,7 +16,18 @@ frp 是一个开源项目，其持续开发完全依赖于我们出色的赞助�
 
 <div class="sponsors-section">
   <div class="row justify-content-center">
-    <div class="col-md-6">
+    <div class="col-md-4">
+      <p align="center">
+        <a href="https://github.com/beclab/Olares" target="_blank">
+          <img width="250px" src="https://raw.githubusercontent.com/fatedier/frp/dev/doc/pic/sponsor_olares.jpeg" alt="Olares">
+          <br>
+          <b>开源个人云，助你重新掌控数据</b>
+          <br>
+          <sub>开源、自托管的公有云替代方案，专注数据所有权与隐私保护</sub>
+        </a>
+      </p>
+    </div>
+    <div class="col-md-4">
       <p align="center">
         <a href="https://www.recall.ai/?utm_source=github&utm_medium=sponsorship&utm_campaign=fatedier-frp" target="_blank">
           <b>Recall.ai - 会议录制 API</b><br>
@@ -25,35 +36,12 @@ frp 是一个开源项目，其持续开发完全依赖于我们出色的赞助�
         </a>
       </p>
     </div>
-    <div class="col-md-6">
-      <p align="center">
-        <a href="https://requestly.com/?utm_source=github&utm_medium=partnered&utm_campaign=frp" target="_blank">
-          <img width="250px" src="https://github.com/user-attachments/assets/24670320-997d-4d62-9bca-955c59fe883d" alt="Requestly">
-          <br>
-          <b>Requestly - Postman 的免费开源替代品</b>
-          <br>
-          <sub>测试、模拟和拦截 API 的一体化平台</sub>
-        </a>
-      </p>
-    </div>
-  </div>
-
-  <div class="row justify-content-center">
-    <div class="col-md-6">
+    <div class="col-md-4">
       <p align="center">
         <a href="https://jb.gg/frp" target="_blank">
           <img width="250px" src="https://raw.githubusercontent.com/fatedier/frp/dev/doc/pic/sponsor_jetbrains.jpg" alt="JetBrains">
           <br>
           <b>为专业 Go 开发者打造的 IDE</b>
-        </a>
-      </p>
-    </div>
-    <div class="col-md-6">
-      <p align="center">
-        <a href="https://github.com/beclab/Olares" target="_blank">
-          <img width="250px" src="https://raw.githubusercontent.com/fatedier/frp/dev/doc/pic/sponsor_olares.jpeg" alt="Olares">
-          <br>
-          <b>开源个人云，助你重新掌控数据</b>
         </a>
       </p>
     </div>

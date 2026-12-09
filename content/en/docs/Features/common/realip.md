@@ -17,6 +17,8 @@ After the `Proxy Protocol` feature is enabled, frpc will first send a section of
 
 UDP proxy types also support Proxy Protocol functionality, which can preserve the real client IP address.
 
+Starting from v0.70.0, the `tls2raw` client plugin also writes the Proxy Protocol header to the local raw connection when `transport.proxyProtocolVersion` is enabled.
+
 Note that if you want to enable this feature in proxy configuration, the local service needs to support the `Proxy Protocol` protocol. Currently, nginx and haproxy both support this protocol well.
 
 ### TCP/HTTPS Proxy Example

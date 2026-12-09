@@ -17,6 +17,8 @@ frp 支持通过 `Proxy Protocol` 协议来传递经过 frp 代理的请求的�
 
 UDP 代理类型也支持 Proxy Protocol 功能，能够保留真实客户端 IP 地址。
 
+从 v0.70.0 开始，`tls2raw` 客户端插件在启用 `transport.proxyProtocolVersion` 时也会向本地原始连接写入 Proxy Protocol 头部。
+
 需要注意的是，在代理配置中如果要启用此功能，需要本地的服务能够支持 `Proxy Protocol` 这一协议，目前 nginx 和 haproxy 都能够很好的支持。
 
 ### TCP/HTTPS 代理示例

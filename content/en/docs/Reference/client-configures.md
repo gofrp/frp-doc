@@ -19,6 +19,7 @@ description: >
 | :--- | :--- | :--- | :--- |
 | auth | [AuthClientConfig](#authclientconfig) | Client authentication configuration. | No |
 | user | string | Username. After setting this parameter, proxy names will be modified to {user}.{proxyName} to avoid proxy name conflicts with other users. | No |
+| clientID | string | Unique identifier for this frpc instance (added in v0.67.0), displayed in the frps dashboard and `/api/clients` API. | No |
 | serverAddr | string | Address to connect to the server. | No |
 | serverPort | int | Port to connect to the server, default is 7000. | No |
 | natHoleStunServer | string | STUN server address required for xtcp hole punching, default is stun.easyvoip.com:3478. | No |
@@ -27,6 +28,7 @@ description: >
 | start | []string | Specify to enable partial proxies. When many proxies are configured but only some of them are desired to be enabled, this parameter can be used to specify them. Default is to enable all. | No |
 | log | [LogConfig](../common#logconfig) | Log configuration. | No |
 | webServer | [WebServerConfig](../common#webserverconfig) | Client AdminServer configuration. | No |
+| metricsServer | [MetricsServerConfig](../common#metricsserverconfig) | Separate listener for `/healthz`, Go runtime `/metrics`, and optional pprof (added in v0.72.0). | No |
 | transport | [ClientTransportConfig](#clienttransportconfig) | Client network layer configuration. | No |
 | virtualNet | [VirtualNetConfig](#virtualnetconfig) | Virtual network configuration, Alpha feature. | No |
 | featureGates | map[string]bool | Feature gates, used to enable or disable experimental features. | No |
@@ -46,6 +48,7 @@ description: >
 | Field | Type | Description | Required |
 | :--- | :--- | :--- | :--- |
 | protocol | string | Communication protocol with frps. Options are tcp, kcp, quic, websocket, wss. Default is tcp. | No |
+| wireProtocol | string | Internal wire protocol version between frpc and frps (added in v0.69.0). Options are v1 and v2. Default is v1. | No |
 | dialServerTimeout | int | Timeout for connecting to the server, default is 10s. | No |
 | dialServerKeepalive | int | Keepalive interval time for the underlying TCP connection with the server, in seconds. | No |
 | connectServerLocalIP | string | Local IP bound when connecting to the server. | No |

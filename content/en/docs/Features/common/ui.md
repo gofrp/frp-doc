@@ -7,9 +7,7 @@ Currently, frpc and frps have built-in corresponding web interfaces for user con
 
 ## Server Dashboard
 
-The server Dashboard allows users to view frp status and proxy statistics through a browser.
-
-**Note: Dashboard has not been optimized for displaying large amounts of proxy data. If you experience slow Dashboard access, please do not enable this feature.**
+The server Dashboard provides a web interface (with dark mode support) to inspect frps status, connected and offline clients, proxy lists, and traffic statistics. Since v0.70.0, client and proxy views use server-side pagination, search, and proxy type filtering.
 
 You need to specify the port used by the dashboard service in frps.toml to enable this feature:
 
@@ -29,6 +27,19 @@ You can also enable HTTPS interface by configuring TLS certificates:
 ```toml
 webServer.tls.certFile = "server.crt"
 webServer.tls.keyFile = "server.key"
+```
+
+### Client Management and `clientID`
+
+*Added in v0.67.0*
+
+The server Dashboard includes a Clients view showing online/offline status, connection history, metadata, and each online client's negotiated wire protocol (`v1` or `v2`, added in v0.69.0).
+
+To distinguish multiple `frpc` deployments cleanly, you can set a unique `clientID` in `frpc.toml`:
+
+```toml
+# frpc.toml
+clientID = "edge-node-01"
 ```
 
 ## Client Management Interface

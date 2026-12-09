@@ -24,7 +24,8 @@ description: >
 | custom404Page | string | 自定义 404 错误页面地址。 | No |
 | sshTunnelGateway| [SSHTunnelGateway](#sshtunnelgateway) | ssh 隧道网关配置。 | No |
 | webServer | [WebServerConfig](../common#webserverconfig) | 服务端 Dashboard 配置。 | No |
-| enablePrometheus | bool | 是否提供 Prometheus 监控接口，需要同时启用了 webServer 后才会生效。 | No |
+| metricsServer | [MetricsServerConfig](../common#metricsserverconfig) | 独立监控监听配置，用于提供 `/healthz`、Prometheus `/metrics`（运行时与业务指标）及可选 pprof（v0.72.0 新增）。 | No |
+| enablePrometheus | bool | 是否在 `webServer` 上提供 Prometheus 监控接口（`/metrics`）。自 v0.72.0 起已废弃（可能在 v0.80.0 及之后移除），请改用 `metricsServer.port`。 | No |
 | log | [LogConfig](../common#logconfig) | 日志配置。 | No |
 | transport | [ServerTransportConfig](#servertransportconfig) | 网络层配置。 | No |
 | detailedErrorsToClient | bool | 服务端返回详细错误信息给客户端，默认为 true。 | No |
@@ -58,6 +59,7 @@ description: >
 
 | Field | Type | Description | Required |
 | :--- | :--- | :--- | :--- |
+| tcpMux | bool | 是否启用 TCP 多路复用，默认启用（`true`），需与客户端保持一致。 | No |
 | tcpMuxKeepaliveInterval | int | tcp mux 的心跳检查间隔时间，单位秒。 | No |
 | tcpKeepalive | int | 和客户端底层 TCP 连接的 keepalive 间隔时间，单位秒，配置为负数表示不启用。 | No |
 | maxPoolCount | int | 允许客户端设置的最大连接池大小，如果客户端配置的值大于此值，会被强制修改为最大值，默认为 5。 | No |

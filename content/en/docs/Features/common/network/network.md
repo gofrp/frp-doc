@@ -109,3 +109,21 @@ Enable QUIC protocol support:
     serverPort = 7000
     transport.protocol = "quic"
     ```
+
+## Wire Protocol (v1 / v2)
+
+*Added in v0.69.0*
+
+frp supports selecting the internal wire protocol used between `frpc` and `frps` via `transport.wireProtocol` in `frpc.toml`. Valid values are `"v1"` and `"v2"`, and the default remains `"v1"`.
+
+```toml
+# frpc.toml
+serverAddr = "x.x.x.x"
+serverPort = 7000
+transport.wireProtocol = "v2"
+```
+
+- **Requirements**: Both `frpc` and `frps` must be upgraded to versions that support `v2` before enabling `transport.wireProtocol = "v2"`; a `v2`-enabled `frpc` cannot connect to an older `frps`. Online clients report their negotiated protocol (`v1` or `v2`) in the `frps` Dashboard and `/api/clients` API.
+- **AEAD control-channel encryption**: When `v2` is enabled, the control channel negotiates AEAD encryption after the login handshake (`xchacha20-poly1305` and `aes-256-gcm`). `frpc` advertises its preferred order based on local AES-GCM hardware support, and `frps` selects the first supported algorithm.
+- **UDP, SUDP, and XTCP**: Starting from v0.69.1, `v2` also applies to UDP/SUDP payloads and XTCP `NatHoleSid` messages (when enabling `v2` for SUDP, upgrade both the proxy and visitor `frpc` instances first, or keep them on `v1`). Starting from v0.71.0, `frpc` and `frps` negotiate a compact binary codec for UDP and SUDP payloads under `v2`, falling back to JSON when the peer does not support it (`v1` stays JSON).
+- **Deprecation plan**: `v1` will be deprecated once `v2` becomes the default in a future release. It will remain supported until v0.78.0 is released, and may be removed in v0.78.0 or later.

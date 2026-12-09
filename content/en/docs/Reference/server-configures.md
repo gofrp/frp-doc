@@ -24,7 +24,8 @@ description: >
 | custom404Page | string | Custom 404 error page address. | No |
 | sshTunnelGateway | [SSHTunnelGateway](#sshtunnelgateway) | SSH tunnel gateway configuration. | No |
 | webServer | [WebServerConfig](../common#webserverconfig) | Server Dashboard configuration. | No |
-| enablePrometheus | bool | Whether to provide Prometheus monitoring interface, will only take effect when webServer is also enabled. | No |
+| metricsServer | [MetricsServerConfig](../common#metricsserverconfig) | Separate listener for `/healthz`, Prometheus `/metrics` (runtime and business metrics), and optional pprof (added in v0.72.0). | No |
+| enablePrometheus | bool | Whether to expose Prometheus metrics on `webServer` (`/metrics`). Deprecated since v0.72.0 (may be removed in v0.80.0 or later); configure `metricsServer.port` instead. | No |
 | log | [LogConfig](../common#logconfig) | Log configuration. | No |
 | transport | [ServerTransportConfig](#servertransportconfig) | Network layer configuration. | No |
 | detailedErrorsToClient | bool | Server returns detailed error information to client, default is true. | No |
@@ -58,6 +59,7 @@ description: >
 
 | Field | Type | Description | Required |
 | :--- | :--- | :--- | :--- |
+| tcpMux | bool | Toggle TCP stream multiplexing, enabled by default (`true`). Must match client configuration. | No |
 | tcpMuxKeepaliveInterval | int | Heartbeat check interval time for tcp mux, in seconds. | No |
 | tcpKeepalive | int | Keepalive interval time for underlying TCP connection with client, in seconds. Configure as negative number to disable. | No |
 | maxPoolCount | int | Maximum connection pool size allowed for clients. If client configured value is greater than this value, it will be forcibly modified to the maximum value, default is 5. | No |

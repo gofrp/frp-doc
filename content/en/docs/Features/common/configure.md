@@ -33,7 +33,7 @@ localPort = 22
 remotePort = 6000
 ```
 
-The same client can configure multiple proxies, but the name must be unique.
+The same client can configure multiple proxies, but the name must be unique. Starting from v0.70.0, duplicate proxy or visitor names in configuration files are rejected with an error instead of silently overwriting earlier entries.
 
 Between different clients, proxy name uniqueness can be ensured by configuring different user values.
 

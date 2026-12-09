@@ -45,3 +45,5 @@ description: >
     打开您的 Web 浏览器，访问 `https://test.yourdomain.com`。
 
 通过按照以上步骤进行配置，您将能够为本地 HTTP 服务启用 HTTPS，以实现安全的外部访问。
+
+> **提示：**从 v0.72.0 开始，证书文件在磁盘上续期后，只需执行 `frpc reload -c ./frpc.toml`（需启用 `webServer`），即可为配置未变的 `https2http` 和 `https2https` 代理热刷新证书且不中断已有连接。详见[动态配置更新](../../features/common/client/#动态配置更新)。
