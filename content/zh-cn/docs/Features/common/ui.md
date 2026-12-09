@@ -7,9 +7,7 @@ weight: 40
 
 ## 服务端 Dashboard
 
-服务端 Dashboard 使用户可以通过浏览器查看 frp 的状态以及代理统计信息。
-
-**注：Dashboard 尚未针对大量的 proxy 数据展示做优化，如果出现 Dashboard 访问较慢的情况，请不要启用此功能。**
+服务端 Dashboard 提供了支持深色模式的 Web 界面，可用于查看 frps 状态、在线/离线客户端、代理列表及流量统计。自 v0.70.0 起，客户端与代理视图已支持服务端分页、搜索以及按代理类型筛选。
 
 需要在 frps.toml 中指定 dashboard 服务使用的端口，即可开启此功能：
 
@@ -29,6 +27,19 @@ webServer.password = "admin"
 ```toml
 webServer.tls.certFile = "server.crt"
 webServer.tls.keyFile = "server.key"
+```
+
+### 客户端视图与 `clientID`
+
+*Added in v0.67.0*
+
+服务端 Dashboard 提供客户端管理视图，展示各个客户端的在线/离线状态、连接历史、元数据以及在线客户端当前协商的传输线协议版本（`v1` 或 `v2`，v0.69.0 新增）。
+
+如需在多个 `frpc` 实例间清晰区分身份，可在 `frpc.toml` 中配置唯一的 `clientID`：
+
+```toml
+# frpc.toml
+clientID = "edge-node-01"
 ```
 
 ## 客户端管理界面

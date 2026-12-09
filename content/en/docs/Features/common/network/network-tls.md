@@ -15,7 +15,7 @@ Starting from v0.50.0, the default value of `transport.tls.enable` will be true,
 
 If the frps side has no certificate configured, it will use a randomly generated certificate to encrypt traffic.
 
-By default, frpc enables TLS encryption function but does not verify frps's certificate.
+By default, when neither `transport.tls.trustedCaFile` nor `transport.tls.useSystemCa` is set, frpc enables TLS encryption but does not verify frps's certificate.
 
 ## frpc Unidirectional Verification of frps Identity
 
@@ -31,6 +31,21 @@ transport.tls.keyFile = "/to/key/path/server.key"
 frpc needs to additionally load the ca certificate, and frps needs to additionally specify TLS configuration. frpc unidirectionally verifies frps's identity through the ca certificate. This requires that frps's `server.crt` is legitimate for frpc's ca.
 
 Legitimate: If the certificate is issued by ca, or the certificate is in ca's trust chain, then it is considered: the certificate is legitimate for ca.
+
+### Verifying with System CAs (`useSystemCa`)
+
+*Added in v0.72.0*
+
+If the server certificate is signed by a public CA (or a CA already installed in the host's trust store), set `transport.tls.useSystemCa = true` in `frpc.toml` to verify it using the operating system's root CAs:
+
+```toml
+# frpc.toml
+transport.tls.useSystemCa = true
+```
+
+- If `transport.tls.trustedCaFile` is also set alongside `useSystemCa = true`, its CA certificates are added to the system CA pool so both are trusted. Setting only `trustedCaFile` trusts only the CAs in that file.
+- CA loading or certificate verification failures cause the connection to fail without falling back to another trust source or skipping verification.
+- `useSystemCa` is supported only in `frpc`'s `transport.tls`, and requires `transport.tls.enable = true` unless `transport.protocol = "wss"`. Setting `useSystemCa = true` in `frps`'s `transport.tls` or in either process's `webServer.tls` or `metricsServer.tls` is a configuration error.
 
 ## frps Unidirectional Verification of frpc Identity
 

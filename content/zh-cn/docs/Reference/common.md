@@ -23,8 +23,19 @@ description: >
 | user | string | HTTP BasicAuth 用户名。| No |
 | password | string | HTTP BasicAuth 密码。 | No |
 | assetsDir | string | 静态资源目录，Dashboard 使用的资源默认打包在二进制文件中，通过指定此参数使用自定义的静态资源。 | No |
-| pprofEnable | bool | 启动 Go HTTP pprof，用于应用调试。 | No |
+| pprofEnable | bool | 启动 Go HTTP pprof，用于应用调试。自 v0.72.0 起已废弃（可能在 v0.80.0 及之后移除），请改用 `metricsServer.pprofEnable`。 | No |
 | tls | [TLSConfig](#tlsconfig) | Dashboard 启用 HTTPS 的 TLS 相关配置。 | No |
+
+### MetricsServerConfig
+
+| Field | Type | Description | Required |
+| :--- | :--- | :--- | :--- |
+| addr | string | metricsServer 监听地址，默认为 127.0.0.1。 | No |
+| port | int | metricsServer 监听端口，设为 0 表示关闭（默认）。 | No |
+| user | string | HTTP BasicAuth 用户名，用于保护 `/metrics` 与 pprof 端点；`/healthz` 保持匿名访问。 | No |
+| password | string | HTTP BasicAuth 密码。 | No |
+| pprofEnable | bool | 显式启用该端口上的 Go HTTP pprof（不包含 `/debug/pprof/cmdline`）。 | No |
+| tls | [TLSConfig](#tlsconfig) | metricsServer 可选 TLS 配置，独立于 `webServer`。 | No |
 
 ### TLSConfig
 
@@ -33,6 +44,7 @@ description: >
 | certFile | string | TLS 证书文件路径。 | Yes |
 | keyFile | string | TLS 密钥文件路径。 | Yes |
 | trustedCaFile | string | CA 证书文件路径。 | No |
+| useSystemCa | bool | 使用系统根证书校验服务端证书（v0.72.0 新增）。若同时配置 `trustedCaFile`，会叠加到系统 CA 池中。仅支持用于 frpc 的 `transport.tls`。 | No |
 | serverName | string | TLS Server 名称。 | No |
 
 ### QUICOptions

@@ -47,12 +47,21 @@ description: >
 | hostHeaderRewrite | string | 替换 Host header。 | No |
 | requestHeaders | [HeaderOperations](../common#headeroperations) | 对请求 Header 的操作配置。 | No |
 
+### HTTP2HTTPPluginOptions
+
+| Field | Type | Description | Required |
+| :--- | :--- | :--- | :--- |
+| type | string | 插件类型，设置为 "http2http"。 | Yes |
+| localAddr | string | 本地 HTTP 服务地址。 | Yes |
+| hostHeaderRewrite | string | 替换 Host header。 | No |
+| requestHeaders | [HeaderOperations](../common#headeroperations) | 对请求 Header 的操作配置。 | No |
+
 ### HTTPS2HTTPPluginOptions
 
 | Field | Type | Description | Required |
 | :--- | :--- | :--- | :--- |
 | type | string | 插件类型，设置为 "https2http"。 | Yes |
-| localAddr | string | 本地 HTTPS 服务地址。 | Yes |
+| localAddr | string | 本地 HTTP 服务地址。 | Yes |
 | hostHeaderRewrite | string | 替换 Host header。 | No |
 | requestHeaders | [HeaderOperations](../common#headeroperations) | 对请求 Header 的操作配置。 | No |
 | enableHTTP2 | bool | 是否启用 HTTP/2，默认启用。 | No |

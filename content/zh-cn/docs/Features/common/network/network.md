@@ -109,3 +109,21 @@ transport.tcpMux = false
     serverPort = 7000
     transport.protocol = "quic"
     ```
+
+## 传输线协议（v1 / v2）
+
+*Added in v0.69.0*
+
+frp 支持在 `frpc.toml` 中通过 `transport.wireProtocol` 选择 `frpc` 与 `frps` 之间的内部线协议版本，可选值为 `"v1"` 和 `"v2"`，当前默认仍为 `"v1"`。
+
+```toml
+# frpc.toml
+serverAddr = "x.x.x.x"
+serverPort = 7000
+transport.wireProtocol = "v2"
+```
+
+- **版本要求**：启用 `transport.wireProtocol = "v2"` 需将 `frpc` 和 `frps` 均升级至支持 `v2` 的版本，开启 `v2` 的 `frpc` 无法连接旧版 `frps`。在线客户端当前协商的协议版本（`v1` 或 `v2`）会展示在 `frps` Dashboard 与 `/api/clients` 接口中。
+- **控制通道 AEAD 加密**：启用 `v2` 后，控制通道会在登录握手后协商 AEAD 加密算法（支持 `xchacha20-poly1305` 与 `aes-256-gcm`）。`frpc` 根据本机 AES-GCM 硬件支持情况通告优先顺序，由 `frps` 选择首个支持的算法。
+- **UDP、SUDP 与 XTCP**：自 v0.69.1 起，`v2` 同样覆盖普通 UDP、SUDP 负载以及 XTCP 的 `NatHoleSid` 消息（若为 SUDP 启用 `v2`，请先同时升级 proxy 与 visitor 两端的 `frpc`，或暂保持 `v1`）。自 v0.71.0 起，`v2` 下的 UDP 和 SUDP 负载会协商使用更紧凑的二进制编解码，对端不支持时自动回退到 JSON（`v1` 保持 JSON）。
+- **废弃计划**：`v1` 将在未来版本中 `v2` 成为默认协议后进入废弃期，会继续兼容至 v0.78.0 发布之前，并可能在 v0.78.0 及之后移除。

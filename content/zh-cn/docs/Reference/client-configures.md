@@ -19,6 +19,7 @@ description: >
 | :--- | :--- | :--- | :--- |
 | auth | [AuthClientConfig](#authclientconfig) | 客户端鉴权配置。 | No |
 | user | string | 用户名，设置此参数后，代理名称会被修改为 {user}.{proxyName}，避免代理名称和其他用户冲突。 | No |
+| clientID | string | 客户端实例唯一标识（v0.67.0 新增），用于区分多个 frpc 实例并展示在 frps Dashboard 与 `/api/clients` 接口中。 | No |
 | serverAddr | string | 连接服务端的地址。 | No |
 | serverPort | int | 连接服务端的端口，默认为 7000。 | No |
 | natHoleStunServer | string | xtcp 打洞所需的 stun 服务器地址，默认为 stun.easyvoip.com:3478。 | No |
@@ -27,6 +28,7 @@ description: >
 | start | []string | 指定启用部分代理，当配置了较多代理，但是只希望启用其中部分时可以通过此参数指定，默认为全部启用。 | No |
 | log | [LogConfig](../common#logconfig) | 日志配置。 | No |
 | webServer | [WebServerConfig](../common#webserverconfig) | 客户端 AdminServer 配置。 | No |
+| metricsServer | [MetricsServerConfig](../common#metricsserverconfig) | 独立监控监听配置，用于提供 `/healthz`、Go 运行时 `/metrics` 与可选 pprof（v0.72.0 新增）。 | No |
 | transport | [ClientTransportConfig](#clienttransportconfig) | 客户端网络层配置。 | No |
 | virtualNet | [VirtualNetConfig](#virtualnetconfig) | 虚拟网络配置，Alpha 特性。 | No |
 | featureGates | map[string]bool | 特性门控，用于启用或禁用实验性功能。 | No |
@@ -46,6 +48,7 @@ description: >
 | Field | Type | Description | Required |
 | :--- | :--- | :--- | :--- |
 | protocol | string | 和 frps 之间的通信协议，可选值为 tcp, kcp, quic, websocket, wss。默认为 tcp。 | No |
+| wireProtocol | string | frpc 与 frps 之间的内部线协议版本（v0.69.0 新增），可选值为 v1 和 v2，默认为 v1。 | No |
 | dialServerTimeout | int | 连接服务端的超时时间，默认为 10s。 | No |
 | dialServerKeepalive | int | 和服务端底层 TCP 连接的 keepalive 间隔时间，单位秒。 | No |
 | connectServerLocalIP | string | 连接服务端时所绑定的本地 IP。 | No |

@@ -23,8 +23,19 @@ description: >
 | user | string | HTTP BasicAuth username. | No |
 | password | string | HTTP BasicAuth password. | No |
 | assetsDir | string | Static resource directory. Dashboard resources are packaged in the binary file by default. Use this parameter to specify custom static resources. | No |
-| pprofEnable | bool | Enable Go HTTP pprof for application debugging. | No |
+| pprofEnable | bool | Enable Go HTTP pprof for application debugging. Deprecated since v0.72.0 (may be removed in v0.80.0 or later); use `metricsServer.pprofEnable` instead. | No |
 | tls | [TLSConfig](#tlsconfig) | TLS related configuration for Dashboard HTTPS. | No |
+
+### MetricsServerConfig
+
+| Field | Type | Description | Required |
+| :--- | :--- | :--- | :--- |
+| addr | string | metricsServer listening address, default is 127.0.0.1. | No |
+| port | int | metricsServer listening port. Set to 0 to disable (default). | No |
+| user | string | HTTP BasicAuth username protecting `/metrics` and pprof; `/healthz` remains anonymous. | No |
+| password | string | HTTP BasicAuth password. | No |
+| pprofEnable | bool | Explicitly enable Go HTTP pprof handlers on this listener (excludes `/debug/pprof/cmdline`). | No |
+| tls | [TLSConfig](#tlsconfig) | Optional TLS configuration for metricsServer, independent of `webServer`. | No |
 
 ### TLSConfig
 
@@ -33,6 +44,7 @@ description: >
 | certFile | string | TLS certificate file path. | Yes |
 | keyFile | string | TLS key file path. | Yes |
 | trustedCaFile | string | CA certificate file path. | No |
+| useSystemCa | bool | Verify server certificates using system CAs (added in v0.72.0). If `trustedCaFile` is also set, its certificates are added to the system CA pool. Only supported in frpc's `transport.tls`. | No |
 | serverName | string | TLS Server name. | No |
 
 ### QUICOptions

@@ -15,7 +15,7 @@ weight: 2
 
 如果 frps 端没有配置证书，则会使用随机生成的证书来加密流量。
 
-默认情况下，frpc 开启 TLS 加密功能，但是不校验 frps 的证书。
+默认情况下，当 `transport.tls.trustedCaFile` 和 `transport.tls.useSystemCa` 均未配置时，frpc 开启 TLS 加密功能，但不校验 frps 的证书。
 
 ## frpc 单向校验 frps 身份
 
@@ -31,6 +31,21 @@ transport.tls.keyFile = "/to/key/path/server.key"
 frpc 需要额外加载 ca 证书，frps 需要额外指定 TLS 配置。frpc 通过 ca 证书单向验证 frps 的身份。这就要求 frps 的 `server.crt` 对 frpc 的 ca 是合法的。
 
 合法: 如果证书是 ca 签发的，或者证书是在 ca 的信任链中，那即认为: 该证书对 ca 而言是合法的。
+
+### 使用系统根证书校验（`useSystemCa`）
+
+*Added in v0.72.0*
+
+如果服务端证书由公共 CA（或已安装到宿主机信任库的 CA）签发，可在 `frpc.toml` 中设置 `transport.tls.useSystemCa = true`，直接使用操作系统根证书库校验服务端证书：
+
+```toml
+# frpc.toml
+transport.tls.useSystemCa = true
+```
+
+- 如果同时配置了 `transport.tls.trustedCaFile`，其中的 CA 证书会叠加加入到系统 CA 池中，两者均受信任；仅配置 `trustedCaFile` 时只信任该文件中的 CA。
+- CA 加载失败或证书校验失败都会直接导致连接失败，不会降级到其他信任源或跳过校验。
+- `useSystemCa` 仅支持用于 `frpc` 的 `transport.tls`，且除 `transport.protocol = "wss"` 外要求 `transport.tls.enable = true`。在 `frps` 的 `transport.tls`，或任意一端的 `webServer.tls`、`metricsServer.tls` 中设置 `useSystemCa = true` 会被视为配置错误。
 
 ## frps 单向验证 frpc 的身份
 

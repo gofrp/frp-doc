@@ -47,12 +47,21 @@ description: >
 | hostHeaderRewrite | string | Replace Host header. | No |
 | requestHeaders | [HeaderOperations](../common#headeroperations) | Request Header operation configuration. | No |
 
+### HTTP2HTTPPluginOptions
+
+| Field | Type | Description | Required |
+| :--- | :--- | :--- | :--- |
+| type | string | Plugin type, set to "http2http". | Yes |
+| localAddr | string | Local HTTP service address. | Yes |
+| hostHeaderRewrite | string | Replace Host header. | No |
+| requestHeaders | [HeaderOperations](../common#headeroperations) | Request Header operation configuration. | No |
+
 ### HTTPS2HTTPPluginOptions
 
 | Field | Type | Description | Required |
 | :--- | :--- | :--- | :--- |
 | type | string | Plugin type, set to "https2http". | Yes |
-| localAddr | string | Local HTTPS service address. | Yes |
+| localAddr | string | Local HTTP service address. | Yes |
 | hostHeaderRewrite | string | Replace Host header. | No |
 | requestHeaders | [HeaderOperations](../common#headeroperations) | Request Header operation configuration. | No |
 | enableHTTP2 | bool | Whether to enable HTTP/2, enabled by default. | No |
