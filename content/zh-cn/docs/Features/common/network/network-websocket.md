@@ -57,6 +57,8 @@ auth.token = "your-token"
 
 **重要提示：不要在 `frps.toml` 中开启 `transport.tls.force = true`**（也不要在 `frps.toml` 中配置 `transport.tls.trustedCaFile`，否则默认会自动开启 `transport.tls.force = true`）。在 `wss` 模式下，外层 TLS 已在反向代理处终止，而 `frpc` 不会在 WebSocket 流内部再次发起内层 TLS 握手；若开启 `transport.tls.force = true`，`frps` 会因检测到 WebSocket 内部为非 TLS 流量而拒绝连接。
 
+由于反向代理到 `frps` 之间传输的是不带内层 frp TLS 的明文 WebSocket 流量，同机部署时建议将 `frps` 仅监听在回环地址（`127.0.0.1`）；若反向代理与 `frps` 部署在不同主机，请确保这段后端链路位于私有网络内或另行加密保护。
+
 ### 2. 反向代理配置
 
 `frpc` 固定向 `/~!frp` 路径发起 WebSocket 升级请求。请在反向代理上完成 TLS 终止，并将 `/~!frp` 原样（不要重写或剥离路径）通过 HTTP/1.1 WebSocket 升级转发到 `frps` 的 `bindPort`。
@@ -113,8 +115,8 @@ transport.protocol = "wss"
 auth.method = "token"
 auth.token = "your-token"
 
-# 校验反向代理的 TLS 证书
-transport.tls.trustedCaFile = "/etc/ssl/certs/ca-certificates.crt"
+# 使用系统根证书校验反向代理的 TLS 证书（v0.72.0+）
+transport.tls.useSystemCa = true
 
 [[proxies]]
 name = "ssh"
@@ -126,7 +128,7 @@ remotePort = 6000
 
 #### TLS 证书校验与 `serverName` 说明
 
-- **`transport.tls.trustedCaFile`**：默认情况下，若未配置信任源，`frpc` 不会校验证书合法性。如需校验反向代理的 TLS 证书，请将 `transport.tls.trustedCaFile` 指向签发该证书的 CA 文件路径（若反代使用 Let's Encrypt 等公共 CA，可指向系统根证书包如 `/etc/ssl/certs/ca-certificates.crt`；若使用自签 CA，则指向自定义的 `ca.crt`；在 v0.72.0 及以上版本中，也可设置 `transport.tls.useSystemCa = true` 直接使用系统根证书库）。
+- **`transport.tls.useSystemCa` 与 `transport.tls.trustedCaFile`**：默认情况下，若未配置信任源，`frpc` 不会校验证书合法性。在 v0.72.0 及以上版本中，对于 Let's Encrypt 等公共 CA 签发的证书，推荐设置 `transport.tls.useSystemCa = true` 直接使用操作系统根证书库进行校验。若使用私有或自签 CA，或在低于 v0.72.0 的旧版本中，请将 `transport.tls.trustedCaFile` 指向对应的 CA 证书文件（例如自定义的 `ca.crt` 或系统根证书包路径）。在 v0.72.0 及以上版本中，两者也可同时配置以叠加信任。
 - **`transport.tls.serverName`**：同时决定外层 TLS 握手的 SNI / 证书校验域名，以及 `wss` 升级请求中的 HTTP `Host` 头（`wss://<serverName>/~!frp`），默认与 `serverAddr` 一致。如果 `serverAddr` 填写的是 IP 地址（或与反向代理虚拟主机及证书域名不一致），必须显式设置 `transport.tls.serverName`：
 
 ```toml
@@ -135,7 +137,7 @@ serverAddr = "203.0.113.10"
 serverPort = 443
 transport.protocol = "wss"
 transport.tls.serverName = "frp.example.com"
-transport.tls.trustedCaFile = "/etc/ssl/certs/ca-certificates.crt"
+transport.tls.useSystemCa = true
 ```
 
 ## 常见错误排查
@@ -144,8 +146,8 @@ transport.tls.trustedCaFile = "/etc/ssl/certs/ca-certificates.crt"
 
 当 `frpc.toml` 中设置了 `transport.protocol = "wss"`，但 `serverAddr` 和 `serverPort` **直接指向了 `frps` 的 `bindPort`** 时，通常会出现该报错：
 
-- `frpc` 首先发送外层 TLS ClientHello（首字节 `0x16`），因此 `frps` 在 `bindPort` 上的多路复用器无法匹配明文的 `GET /~!frp` 前缀，会将该连接交给普通的 frp TCP 监听器处理。
-- `frps` 完成 TLS 握手后期望读取二进制的 yamux/frp 协议帧，却收到了 HTTP 的 `GET /~!frp` 升级请求，随即直接关闭连接，导致 `frpc` 报 `unexpected EOF`。
+- `frpc` 首先发送外层 TLS ClientHello（首字节 `0x16`），因此 `frps` 在 `bindPort` 上的多路复用器无法匹配明文的 `GET /~!frp` 前缀，会将该连接交给 frp 的 TLS 监听器（若 `vhostHTTPSPort` 与 `bindPort` 共用端口，则交给 HTTPS vhost 多路复用器）处理。
+- 在 frp TLS 监听器上，`frps` 完成 TLS 握手后期望读取二进制的 yamux/frp 协议帧，却收到了 HTTP 的 `GET /~!frp` 升级请求，随即直接关闭连接，导致 `frpc` 报 `unexpected EOF`。
 
 **解决方法**：如果直接连接 `frps` 的 `bindPort`，请改用 `transport.protocol = "websocket"`；如果必须使用 `wss`，请在 `frps` 前置 TLS 终止反向代理，并将 `frpc` 指向反向代理的 HTTPS 端口。
 

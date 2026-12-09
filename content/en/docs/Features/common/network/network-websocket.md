@@ -57,6 +57,8 @@ auth.token = "your-token"
 
 **Important: Do not enable `transport.tls.force = true` on `frps`** (and do not set `transport.tls.trustedCaFile` in `frps.toml`, which enables `transport.tls.force = true` by default). In `wss` mode, outer TLS is terminated by the reverse proxy, and `frpc` does not perform a second inner TLS handshake inside the WebSocket stream. If `transport.tls.force = true` is set, `frps` will reject the forwarded WebSocket stream as a non-TLS connection.
 
+Because the reverse-proxy-to-`frps` hop carries plain WebSocket traffic without an inner frp TLS layer, keep `frps` on loopback (`127.0.0.1`) when co-located with the reverse proxy; if the reverse proxy and `frps` run on different hosts, keep that backend link on a private network or protect it separately.
+
 ### 2. Reverse Proxy Configuration
 
 `frpc` initiates the WebSocket handshake at the fixed path `/~!frp`. Configure your reverse proxy to terminate TLS and forward `/~!frp` to `frps`'s `bindPort` as an HTTP/1.1 WebSocket upgrade without rewriting or stripping the `/~!frp` path.
@@ -113,8 +115,8 @@ transport.protocol = "wss"
 auth.method = "token"
 auth.token = "your-token"
 
-# Verify the reverse proxy's TLS certificate
-transport.tls.trustedCaFile = "/etc/ssl/certs/ca-certificates.crt"
+# Verify the reverse proxy's TLS certificate using system CAs (v0.72.0+)
+transport.tls.useSystemCa = true
 
 [[proxies]]
 name = "ssh"
@@ -126,7 +128,7 @@ remotePort = 6000
 
 #### TLS Certificate Verification and `serverName`
 
-- **`transport.tls.trustedCaFile`**: By default, `frpc` skips server certificate verification unless a trust source is configured. To verify the reverse proxy's certificate, set `transport.tls.trustedCaFile` to the CA certificate file that signed the proxy's certificate (for a public CA such as Let's Encrypt, point to the system CA bundle such as `/etc/ssl/certs/ca-certificates.crt`; for a private CA, point to your custom `ca.crt`; in v0.72.0+, you can also set `transport.tls.useSystemCa = true` to trust the operating system's root CA store).
+- **`transport.tls.useSystemCa` and `transport.tls.trustedCaFile`**: By default, `frpc` skips server certificate verification unless a trust source is configured. In v0.72.0+, set `transport.tls.useSystemCa = true` to verify certificates signed by public CAs (such as Let's Encrypt) against the operating system's root CA store. For a private CA—or on frp versions earlier than v0.72.0—set `transport.tls.trustedCaFile` to the CA certificate file (for example, your custom `ca.crt`, or your OS CA bundle path). In v0.72.0+, both options can also be combined to trust system CAs plus additional private CAs.
 - **`transport.tls.serverName`**: Specifies both the TLS SNI / certificate verification hostname and the HTTP `Host` header sent in the `wss` upgrade request (`wss://<serverName>/~!frp`). It defaults to `serverAddr`. If `serverAddr` is an IP address (or differs from the domain configured on the reverse proxy and certificate), set `transport.tls.serverName` explicitly:
 
 ```toml
@@ -135,7 +137,7 @@ serverAddr = "203.0.113.10"
 serverPort = 443
 transport.protocol = "wss"
 transport.tls.serverName = "frp.example.com"
-transport.tls.trustedCaFile = "/etc/ssl/certs/ca-certificates.crt"
+transport.tls.useSystemCa = true
 ```
 
 ## Troubleshooting Common Errors
@@ -144,8 +146,8 @@ transport.tls.trustedCaFile = "/etc/ssl/certs/ca-certificates.crt"
 
 This error typically occurs when `transport.protocol = "wss"` is set in `frpc.toml` while `serverAddr` and `serverPort` point **directly** to `frps`'s `bindPort`:
 
-- `frpc` starts with an outer TLS ClientHello (`0x16`), so `frps`'s multiplexer on `bindPort` does not match the plain `GET /~!frp` WebSocket prefix and routes the connection to the raw frp TCP listener instead.
-- After completing the TLS handshake, `frps` expects binary yamux/frp frames, receives the HTTP `GET /~!frp` upgrade request, and closes the connection immediately, resulting in `unexpected EOF` on `frpc`.
+- `frpc` starts with an outer TLS ClientHello (`0x16`), so `frps`'s multiplexer on `bindPort` does not match the plain `GET /~!frp` WebSocket prefix and routes the connection to frp's TLS listener (or the HTTPS vhost muxer if `vhostHTTPSPort` shares `bindPort`) instead.
+- On frp's TLS listener, `frps` completes the TLS handshake and expects binary yamux/frp frames, receives the HTTP `GET /~!frp` upgrade request, and closes the connection immediately, resulting in `unexpected EOF` on `frpc`.
 
 **Fix**: Either use `transport.protocol = "websocket"` when connecting directly to `frps` `bindPort`, or place a TLS-terminating reverse proxy in front of `frps` and point `frpc` to the reverse proxy's HTTPS port.
 
