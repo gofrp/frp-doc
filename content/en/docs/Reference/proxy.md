@@ -103,8 +103,8 @@ description: >
 | :--- | :--- | :--- | :--- |
 | | [ProxyBaseConfig](#proxybaseconfig) | Base configuration. | Yes |
 | | [DomainConfig](#domainconfig) | Domain configuration. | Yes |
-| httpUser | string | Username. If this parameter is configured, correct identity information needs to be attached via Proxy-Authorization when establishing connection through HTTP CONNECT. | No |
-| httpPassword | string | Password. | No |
+| httpUser | string | Username for HTTP CONNECT proxy authentication. Setting either httpUser or httpPassword enables Proxy-Authorization checking. | No |
+| httpPassword | string | Password for HTTP CONNECT proxy authentication. Setting either httpUser or httpPassword enables Proxy-Authorization checking; password-only checking is enforced since v0.72.1. | No |
 | routeByHTTPUser | string | Route by HTTP Basic Auth user. | No |
 | multiplexer | string | Multiplexer type, currently only supports httpconnect. | No |
 

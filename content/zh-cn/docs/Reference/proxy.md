@@ -103,8 +103,8 @@ description: >
 | :--- | :--- | :--- | :--- |
 | | [ProxyBaseConfig](#proxybaseconfig) | 基础配置。 | Yes |
 | | [DomainConfig](#domainconfig) | 域名配置。 | Yes |
-| httpUser | string | 用户名，如果配置此参数，通过 HTTP CONNECT 建立连接时需要通过 Proxy-Authorization 附加上正确的身份信息。 | No |
-| httpPassword | string | 密码。 | No |
+| httpUser | string | HTTP CONNECT 代理认证的用户名。配置 httpUser 或 httpPassword 后会校验 Proxy-Authorization。 | No |
+| httpPassword | string | HTTP CONNECT 代理认证的密码。配置 httpUser 或 httpPassword 后会校验 Proxy-Authorization；仅配置密码时的校验自 v0.72.1 起生效。 | No |
 | routeByHTTPUser | string | 根据 HTTP Basic Auth user 路由。 | No |
 | multiplexer | string | 复用器类型，目前仅支持 httpconnect。 | No |
 
