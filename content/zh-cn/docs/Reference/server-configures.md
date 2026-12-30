@@ -83,6 +83,7 @@ description: >
 | path | string | 插件接口的 Path。 | Yes |
 | ops | []string | 插件需要生效的操作列表，具体可选值请参考服务端插件的说明文档。 | Yes |
 | tlsVerify | bool | 当插件地址为 HTTPS 协议时，是否校验插件的 TLS 证书，默认为不校验。 | No |
+| timeoutSeconds | int | 单次请求超时时间（秒），包含读取响应体（v0.73.0 新增）。省略或设为 `0` 时默认为 `30`；负数无效。 | No |
 
 ### SSHTunnelGateway
 

@@ -54,6 +54,7 @@ auth.tokenSource.file.path = "/etc/frp/client_token"
 1. token 文件应该设置适当的权限（如 600），确保只有运行 frp 的用户可以读取
 2. 文件中的 token 会自动去除首尾空白字符
 3. tokenSource 在配置加载时解析，不支持运行时动态重新加载
+4. 自 v0.73.0 起，`auth.tokenSource` 解析（在 `frpc` 和 `frps` 上）默认使用 10 秒超时上下文，以避免缓慢或卡住的数据源无限阻塞启动（`os.ReadFile` 的阻塞式文件读取无法被上下文取消中断）
 
 ### 通过外部命令获取 Token
 
@@ -83,11 +84,15 @@ auth.tokenSource.exec.env = [
 frpc -c frpc.toml --allow-unsafe=TokenSourceExec
 ```
 
+自 v0.73.0 起，`exec` 类型的 `tokenSource` 命令会受到该默认 10 秒超时限制并在超时时取消（如果子进程仍占用标准输出或标准错误，则额外等待 2 秒）。
+
 ## OIDC (OpenID Connect) 身份认证
 
 OIDC 身份认证是一种基于开放标准的身份认证方式，它通过使用 OIDC 提供者进行身份验证。
 
 验证流程参考 [Client Credentials Grant](https://tools.ietf.org/html/rfc6749#section-4.4)。
+
+自 v0.73.0 起，OIDC 相关操作（包括 `auth.oidc.tokenSource` 解析、令牌获取、发现端点请求、后台 JWKS 刷新与令牌校验）均默认使用 10 秒超时，以避免缓慢或卡住的提供商或命令无限阻塞启动或登录。
 
 ### 配置示例
 

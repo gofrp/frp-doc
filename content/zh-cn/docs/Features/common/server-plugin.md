@@ -39,6 +39,8 @@ Response
 
 非 200 的返回都认为是请求异常。
 
+自 v0.73.0 起，成功的插件响应（`200 OK`）大小不得超过 4 MiB，包含替换后的内容。
+
 拒绝执行操作
 
 ```
@@ -224,6 +226,7 @@ name = "user-manager"
 addr = "127.0.0.1:9000"
 path = "/handler"
 ops = ["Login"]
+timeoutSeconds = 30
 
 [[httpPlugins]]
 name = "port-manager"
@@ -235,7 +238,8 @@ ops = ["NewProxy"]
 * addr: 插件监听的网络地址，支持 HTTP 和 HTTPS，默认为 HTTP。
 * path: 插件监听的请求路径。
 * ops: 插件需要处理的操作列表，多个 op 以英文逗号分隔。
-* tls_verify: 如果是 HTTPS 协议，支持忽略 TLS 身份验证。
+* tlsVerify: 使用 HTTPS 协议时，设为 `true` 以校验插件的 TLS 证书，默认为 `false`。
+* timeoutSeconds: 单次请求超时时间（秒），包含读取响应体（v0.73.0 新增）。省略或设为 `0` 时默认为 `30`；负数无效。
 
 ## 元数据
 

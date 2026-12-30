@@ -39,6 +39,8 @@ Response
 
 Any non-200 return is considered a request exception.
 
+Starting in v0.73.0, successful (`200 OK`) plugin responses must fit within 4 MiB, including any rewritten content.
+
 Reject operation execution
 
 ```
@@ -223,6 +225,7 @@ name = "user-manager"
 addr = "127.0.0.1:9000"
 path = "/handler"
 ops = ["Login"]
+timeoutSeconds = 30
 
 [[httpPlugins]]
 name = "port-manager"
@@ -234,7 +237,8 @@ ops = ["NewProxy"]
 * addr: Network address the plugin listens on, supports HTTP and HTTPS, defaults to HTTP.
 * path: Request path the plugin listens on.
 * ops: List of operations the plugin needs to handle, multiple ops separated by commas.
-* tls_verify: If using HTTPS protocol, supports ignoring TLS identity verification.
+* tlsVerify: When using HTTPS, set to `true` to verify the plugin's TLS certificate; default is `false`.
+* timeoutSeconds: Per-request timeout in seconds, including reading the response body (added in v0.73.0). Omitting it or setting `0` defaults to `30`; negative values are invalid.
 
 ## Metadata
 
