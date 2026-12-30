@@ -54,6 +54,7 @@ auth.tokenSource.file.path = "/etc/frp/client_token"
 1. Token files should have appropriate permissions (e.g., 600) to ensure only the user running frp can read them
 2. Tokens in files will have leading and trailing whitespace automatically trimmed
 3. tokenSource is resolved at configuration load time and does not support runtime dynamic reloading
+4. Starting in v0.73.0, `auth.tokenSource` resolution (on both `frpc` and `frps`) uses a default 10-second timeout context so slow or hung sources do not block startup indefinitely (blocking file reads via `os.ReadFile` are not interruptible by context cancellation)
 
 ### Loading Token from External Command
 
@@ -83,11 +84,15 @@ For security reasons, the `exec` type tokenSource requires the `--allow-unsafe=T
 frpc -c frpc.toml --allow-unsafe=TokenSourceExec
 ```
 
+Starting in v0.73.0, `exec` `tokenSource` commands are canceled by the default 10-second timeout (with a 2-second wait delay if child processes keep stdout or stderr open).
+
 ## OIDC (OpenID Connect) Authentication
 
 OIDC authentication is an open standard-based authentication method that uses OIDC providers for identity verification.
 
 The verification process follows [Client Credentials Grant](https://tools.ietf.org/html/rfc6749#section-4.4).
+
+Starting in v0.73.0, OIDC operations—including `auth.oidc.tokenSource` resolution, token fetches, discovery, background JWKS refreshes, and token verification—enforce a default 10-second timeout so slow or hung providers or commands do not block startup or login indefinitely.
 
 ### Configuration Example
 

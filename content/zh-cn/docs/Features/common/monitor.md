@@ -11,6 +11,8 @@ frp 提供用于 frps Dashboard 展示的内存监控，以及用于健康检查
 
 请注意，内存中的监控数据在每次重启进程后会被清空，最多保留 7 天。
 
+自 v0.73.0 起，流式代理（`tcp`、`http`、`https`、`stcp`、`sudp`、`tcpmux`）会在活跃 I/O 期间增量上报流量指标（在发生读写时默认每 5 秒最多上报一次，并在关闭时执行最终刷新；若连接保持打开但变为空闲，未上报的字节会在下次读写或连接关闭时刷新），同时更新 Dashboard 内存监控与 Prometheus 指标，而不再等到连接断开才统计。基于数据包的 `udp` 代理会按批次刷新流量指标（每 1 秒或 64 KiB 刷新一次，并在工作连接关闭时执行最终刷新）。
+
 ## 独立监控端口 `metricsServer`（推荐）
 
 *Added in v0.72.0*
@@ -33,7 +35,7 @@ metricsServer.password = "change-me"
 
 - **`/healthz`**：无需认证，返回空的 HTTP 200 响应。仅用于检测 HTTP 服务本身是否存活，不代表 `frpc` 已连上 `frps` 或代理已就绪。
 - **`/metrics`**：
-  - 在 `frps` 上，只要配置了 `metricsServer.port`，就会自动开启运行时与业务 Prometheus 指标，无需启用 `webServer` 或设置 `enablePrometheus`。
+  - 在 `frps` 上，只要配置了 `metricsServer.port`，就会自动开启运行时与业务 Prometheus 指标，无需启用 `webServer` 或设置 `enablePrometheus`。自 v0.73.0 起，已离线且无活跃连接的代理的按代理维度时间序列（`frp_server_proxy_counts_detailed`、`frp_server_connection_counts`、`frp_server_traffic_in`、`frp_server_traffic_out`）会在离线满 30 分钟后被清理（每 1 分钟检查一次）。
   - 在 `frpc` 上，配置 `metricsServer.port` 后会在 `/metrics` 仅暴露 Go 运行时指标，不包含代理、流量或客户端业务数据。
 - **`/debug/pprof/`**：默认关闭。设置 `metricsServer.pprofEnable = true` 后启用性能分析端点（不包含 `/debug/pprof/cmdline`）。
 - **认证与 TLS**：`metricsServer` 的用户名密码与 TLS 配置独立于 `webServer`。配置了用户名密码时，`/metrics` 和 pprof 端点均需 HTTP Basic Auth 认证，`/healthz` 保持匿名访问。

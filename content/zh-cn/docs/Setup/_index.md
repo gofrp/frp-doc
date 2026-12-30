@@ -17,6 +17,12 @@ frp 采用 Go 语言编写，支持跨平台，只需下载适用于您平台的
 
 您可以从 GitHub 的 [Release](https://github.com/fatedier/frp/releases) 页面中下载最新版本的客户端和服务器二进制文件。所有文件都打包在一个压缩包中，还包含了一份完整的配置参数说明。
 
+自 v0.73.0 起，发布的压缩包包含 GitHub 构建来源证明（build provenance attestations）。可使用 GitHub CLI 验证下载的压缩包（请将文件名替换为您实际下载的压缩包）：
+
+```bash
+gh attestation verify frp_0.73.0_linux_amd64.tar.gz -R fatedier/frp
+```
+
 ## 部署
 
 1. 解压下载的压缩包。

@@ -83,6 +83,7 @@ description: >
 | path | string | Plugin interface path. | Yes |
 | ops | []string | List of operations that the plugin needs to take effect. For specific optional values, please refer to the server plugin documentation. | Yes |
 | tlsVerify | bool | When plugin address is HTTPS protocol, whether to verify the plugin's TLS certificate, default is not to verify. | No |
+| timeoutSeconds | int | Per-request timeout in seconds, including reading the response body (added in v0.73.0). Omitting it or setting `0` defaults to `30`; negative values are invalid. | No |
 
 ### SSHTunnelGateway
 

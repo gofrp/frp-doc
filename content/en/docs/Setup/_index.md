@@ -17,6 +17,12 @@ Since it's written in Go, the system requirements are consistent with the latest
 
 You can download the latest version of client and server binary files from the GitHub [Release](https://github.com/fatedier/frp/releases) page. All files are packaged in a compressed archive, which also includes a complete configuration parameter documentation.
 
+Starting in v0.73.0, release archives include GitHub build provenance attestations. You can verify a downloaded archive using the GitHub CLI (replace the filename with the archive you downloaded):
+
+```bash
+gh attestation verify frp_0.73.0_linux_amd64.tar.gz -R fatedier/frp
+```
+
 ## Deployment
 
 1. Extract the downloaded compressed archive.
